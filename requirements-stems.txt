@@ -1,0 +1,3 @@
+# Opcional: separación de stems (batería / bajo / voz / otros) con demucs. ~1 GB con torch para CPU.
+# Se instala con instalar-stems.cmd. Probado con demucs 4.1.0 + torch 2.14.1 (CPU) en Windows.
+demucs>=4.1

@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Guía de uso
+    url: https://github.com/felipeGarciaSuez/analizador-arrangement/blob/main/docs/guia-de-uso.md
+    about: Antes de preguntar cómo se hace algo, fijate si ya está en la guía.

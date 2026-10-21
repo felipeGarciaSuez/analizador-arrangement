@@ -1,0 +1,24 @@
+# Audio Bullys, Chris Lorenzo, Max Styler — London's On Fire (Extended Mix) · 130 BPM
+# Secciones según el desglose de ZERMELO (compás 1 = arranque de la intro; en el video es el compás 17).
+# Uso: .\arreglo.cmd referencia "London's On Fire (Extended Mix).wav" --nombre "Londons On Fire" --bpm 130 --secciones ejemplos\secciones_londons_on_fire.txt
+# Ojo: hay un compás truncado al final del HD1 (≈ c. 84). Si después de eso la grilla queda corrida,
+# re-analizá desde ahí o ajustá los compases siguientes ±1.
+# formato: <compás> <macro> [rol]
+1    intro
+17   bass_drop
+25   bass_drop
+33   break_1     break
+41   break_1     break
+49   break_1     build
+55   break_1     pipo
+57   hd1         drop
+65   hd1         drop
+73   hd1         drop
+81   main_break  bridge
+85   main_break  basement
+93   main_break  build_lento
+101  main_break  build_rapido
+107  main_break  pipo
+109  hd2         drop
+125  outro
+141  outro

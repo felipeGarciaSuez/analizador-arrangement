@@ -1,0 +1,36 @@
+name: Algo no anda
+description: La herramienta falla, se cuelga o da un resultado claramente mal (BPM, compás 1, secciones...).
+labels: ["error"]
+body:
+  - type: textarea
+    id: que_paso
+    attributes:
+      label: Qué pasó
+      description: Qué esperabas y qué salió. Si es un análisis raro, decí en qué compás o tiempo se ve.
+      placeholder: "El drop de mi track arranca en el 49 pero el reporte dice 57."
+    validations:
+      required: true
+  - type: textarea
+    id: comando
+    attributes:
+      label: Comando y salida
+      description: El comando que corriste (o lo que le pediste a Claude) y lo que mostró la terminal. Se formatea solo.
+      render: text
+    validations:
+      required: true
+  - type: input
+    id: audio
+    attributes:
+      label: Audio
+      description: "Formato y datos del archivo (no lo subas si tiene derechos). Por ejemplo: WAV 24 bits, 48 kHz, 6:12, 126 BPM."
+  - type: input
+    id: version
+    attributes:
+      label: Versión
+      description: Resultado de `git log -1 --format=%h` en la carpeta del repo.
+  - type: checkboxes
+    id: prueba
+    attributes:
+      label: Antes de abrir el issue
+      options:
+        - label: Corrí `instalar.cmd` de nuevo y `.venv\Scripts\python.exe pruebas\verificar.py` da "Todo OK".

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arrangement · __TITULO__</title>
+<style>
+:root {
+  --bg: #121418; --panel: #1b1e24; --panel2: #23272f; --text: #e8e8ea; --muted: #9aa0a8; --line: #2e333c;
+  --kick: #e57373; --bajo: #ff8a65; --tops: #ffd54f; --gan: #4fc3f7; --hp: #8e6b6b;
+  --heat-lo: #1b1e24; --heat-hi: #7cb342; --acc: #4fc3f7;
+  --intro: #8d6e63; --bass_drop: #ef6c00; --break: #00838f; --main_break: #0277bd; --hd: #c62828; --outro: #616161;
+  --build: #fb8c00; --pipo: #fdd835; --bridge: #26a69a; --basement: #004d5a; --drop: #e53935;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f5f6f8; --panel: #ffffff; --panel2: #eef0f3; --text: #1d2026; --muted: #5f6670; --line: #d9dde3;
+    --heat-lo: #ffffff; --heat-hi: #558b2f; --basement: #4f8f99;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { padding: 20px 24px 8px; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+.sub { color: var(--muted); font-size: 13px; }
+.controles { display: flex; gap: 16px; align-items: center; padding: 8px 24px; flex-wrap: wrap; color: var(--muted); font-size: 13px; }
+.controles label { display: flex; gap: 6px; align-items: center; cursor: pointer; }
+.panel { background: var(--panel); margin: 12px 24px; border: 1px solid var(--line); border-radius: 10px; padding: 12px 0 8px; }
+.panel h2 { font-size: 15px; margin: 0 16px 8px; }
+.scroll { overflow-x: auto; position: relative; }
+svg text { fill: var(--text); font-size: 11px; }
+svg .muted { fill: var(--muted); }
+.tip { position: fixed; pointer-events: none; background: var(--panel2); border: 1px solid var(--line); border-radius: 8px;
+  padding: 8px 10px; font-size: 12px; max-width: 360px; display: none; z-index: 10; box-shadow: 0 4px 18px rgba(0,0,0,.3); }
+.tip b { color: var(--acc); }
+.hall { margin: 0 16px; padding: 0; list-style: none; }
+.hall li { padding: 8px 10px; border-left: 3px solid var(--line); margin: 6px 0; background: var(--panel2); border-radius: 4px; }
+.hall li.p1 { border-color: #e53935; } .hall li.p2 { border-color: #fb8c00; } .hall li.p3 { border-color: #fdd835; }
+.hall .tag { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+.hall .sug { color: var(--muted); display: block; margin-top: 3px; }
+table { border-collapse: collapse; margin: 0 16px; font-size: 13px; }
+td, th { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+th { color: var(--muted); font-weight: 600; }
+@media (max-width: 640px) { header, .controles { padding-left: 16px; padding-right: 16px; } .panel { margin: 12px 8px; } }
+</style>
+</head>
+<body>
+<header>
+  <h1 id="titulo"></h1>
+  <div class="sub" id="sub"></div>
+</header>
+<div class="controles">
+  <label>Zoom <input type="range" id="zoom" min="3" max="24" value="9"></label>
+  <label id="lblAlinear" style="display:none"><input type="checkbox" id="alinear"> Alinear tu track a las secciones de la referencia</label>
+  <span>Pasá el mouse por la línea de tiempo para ver cada compás.</span>
+</div>
+<div id="tracks"></div>
+<div class="panel" id="panelComp" style="display:none"><h2>Secciones alineadas</h2><div class="scroll"><table id="tablaComp"></table></div></div>
+<div class="panel"><h2>Hallazgos</h2><ul class="hall" id="hall"></ul></div>
+<div class="tip" id="tip"></div>
+<script>
+const DATA = __DATA__;
+const NS = "http://www.w3.org/2000/svg";
+const LW = 78, ROW = 14, GAP = 3;
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = s => `${Math.floor(Math.max(0, s) / 60)}:${String(Math.floor(Math.max(0, s) % 60)).padStart(2, "0")}`;
+let PX = 9, ALIGN = false;
+
+function colorMacro(m) {
+  if (m.startsWith("hd")) return css("--hd");
+  if (m === "main_break") return css("--main_break");
+  if (m.startsWith("break")) return css("--break");
+  return css("--" + m) || css("--outro");
+}
+function colorRol(r) {
+  if (r.startsWith("build")) return css("--build");
+  return css("--" + r) || css("--outro");
+}
+function mix(a, b, t) {
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [x, y] = [p(a), p(b)];
+  return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join("");
+}
+function interp(knots, x, inv) {
+  if (!knots || knots.length < 2) return x;
+  const k = inv ? knots.map(p => [p[1], p[0]]) : knots;
+  if (x <= k[0][0]) return k[0][1] + (x - k[0][0]);
+  for (let i = 1; i < k.length; i++) {
+    if (x <= k[i][0]) { const [x0, y0] = k[i - 1], [x1, y1] = k[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); }
+  }
+  const [xl, yl] = k[k.length - 1]; return yl + (x - xl);
+}
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+
+function dibujar() {
+  const cont = document.getElementById("tracks");
+  cont.innerHTML = "";
+  const maxBars = Math.max(...DATA.tracks.map(t => t.grilla.n_compases)) + 2;
+  DATA.tracks.forEach((t, ti) => {
+    const usarAlin = ALIGN && DATA.tracks.length === 2 && ti === 1;
+    const X = bar => LW + (((usarAlin ? interp(DATA.alineacion, bar) : bar)) - 1) * PX;
+    const XE = bar => X(bar - 0.002) + 0.002 * PX;  // fin exclusivo (no cruza los saltos de alineación)
+    const n = t.grilla.n_compases, cp = t.compases;
+    const panel = document.createElement("div");
+    panel.className = "panel";
+    panel.innerHTML = `<h2>${DATA.etiquetas[ti]}: ${t.nombre} <span class="sub">· ${t.grilla.bpm} BPM · ${n} compases · ${fmt(t.duracion_s)}</span></h2>`;
+    const sc = document.createElement("div"); sc.className = "scroll"; panel.appendChild(sc);
+    const filas = [];
+    const W = LW + maxBars * PX * (usarAlin ? 1.0 : 1.0) + 20;
+    let y = 0;
+    const svg = el("svg", { width: W, height: 10 }, sc);
+    // regla
+    for (let b = 1; b <= n; b += 8) {
+      el("line", { x1: X(b), x2: X(b), y1: 0, y2: 2000, stroke: css("--line"), "stroke-width": 1 }, svg);
+      const tx = el("text", { x: X(b) + 2, y: 11, class: "muted" }, svg); tx.textContent = b;
+      const tt = el("text", { x: X(b) + 2, y: 23, class: "muted" }, svg);
+      tt.textContent = fmt(t.grilla.t_primer_compas + (b - 1) * t.grilla.compas_s);
+    }
+    y = 30;
+    // macros
+    const lab = (txt, yy) => { const e = el("text", { x: 6, y: yy + ROW - 3, class: "muted" }, svg); e.textContent = txt; };
+    lab("sección", y);
+    t.secciones.forEach(m => {
+      const x0 = X(m.inicio), x1 = XE(m.fin + 1);
+      el("rect", { x: x0, y, width: Math.max(1, x1 - x0 - 1), height: ROW + 4, rx: 3, fill: colorMacro(m.macro) }, svg);
+      const tx = el("text", { x: x0 + 4, y: y + ROW }, svg); tx.textContent = m.nombre;
+      tx.setAttribute("fill", "#fff");
+    });
+    y += ROW + 4 + GAP;
+    lab("partes", y);
+    t.segmentos.forEach(s => {
+      const x0 = X(s.inicio), x1 = XE(s.fin + 1);
+      el("rect", { x: x0, y, width: Math.max(1, x1 - x0 - 1), height: ROW, rx: 2, fill: colorRol(s.rol), opacity: .85 }, svg);
+      if (x1 - x0 > 40) { const tx = el("text", { x: x0 + 3, y: y + ROW - 3 }, svg); tx.textContent = s.nombre; tx.setAttribute("fill", "#111"); }
+    });
+    y += ROW + GAP * 2;
+    const estado = (nombre, f) => {
+      lab(nombre, y);
+      for (let k = 0; k < n; k++) {
+        const [c, o] = f(k);
+        if (c) el("rect", { x: X(k + 1), y, width: Math.max(1, XE(k + 2) - X(k + 1) - 0.5), height: ROW, fill: c, opacity: o }, svg);
+      }
+      y += ROW + GAP;
+    };
+    estado("kick", k => { const g = cp.groove[k]; return g === "kick+bajo" || g === "kick" ? [css("--kick"), 1] : g.includes("HP") ? [css("--kick"), .35] : [null]; });
+    estado("bajo", k => cp.groove[k].includes("bajo") ? [css("--bajo"), 1] : [null]);
+    estado("tops", k => cp.tops16[k] ? [css("--tops"), 1] : cp.tops[k] ? [css("--tops"), .4] : [null]);
+    estado("ganchos", k => cp.ganchos[k] === "alto" ? [css("--gan"), 1] : cp.ganchos[k] === "medio" ? [css("--gan"), .4] : [null]);
+    if (t.stems) {
+      for (const [nom, info] of Object.entries(t.stems.por_stem)) {
+        estado(nom, k => info.activo[k] === 2 ? [css("--acc"), 1] : info.activo[k] === 1 ? [css("--acc"), .35] : [null]);
+      }
+    }
+    const heat = (nombre, arr, lo, hi) => {
+      lab(nombre, y);
+      const a = css("--heat-lo"), b = css("--heat-hi");
+      for (let k = 0; k < n; k++) {
+        const v = Math.max(0, Math.min(1, (arr[k] - lo) / (hi - lo)));
+        el("rect", { x: X(k + 1), y, width: Math.max(1, XE(k + 2) - X(k + 1) - 0.5), height: ROW, fill: mix(a, b, v) }, svg);
+      }
+      y += ROW + GAP;
+    };
+    const mx = a => Math.max(...a);
+    heat("energía", cp.energia_db, mx(cp.energia_db) - 24, mx(cp.energia_db));
+    heat("graves", cp.graves_db, mx(cp.graves_db) - 30, mx(cp.graves_db));
+    heat("agudos", cp.agudos_db, mx(cp.agudos_db) - 24, mx(cp.agudos_db));
+    heat("ancho", cp.ancho, 0, 0.35);
+    heat("tensión", cp.tension, -3, 4);
+    // eventos
+    lab("eventos", y);
+    const simb = { corte: ["x", "#fdd835"], redoble: ["R", "#fb8c00"], kick_roll: ["K", "#e57373"], riser: ["^", "#4fc3f7"],
+      impacto: ["!", "#ba68c8"], filtro_graves: ["~", "#ff8a65"], groove: ["|", "#e8e8ea"], estereo: ["<", "#80cbc4"] };
+    const porCompas = {};
+    t.eventos.forEach(e => { (porCompas[e.compas] = porCompas[e.compas] || []).push(e); });
+    t.eventos.forEach(e => {
+      if (!simb[e.tipo]) return;
+      const [s, c] = simb[e.tipo];
+      if (e.fin && e.fin > e.compas) el("rect", { x: X(e.compas), y: y + ROW - 3, width: XE(e.fin + 1) - X(e.compas), height: 3, fill: c }, svg);
+      const tx = el("text", { x: X(e.compas + (e.beat - 1) / 4) + 1, y: y + ROW - 4 }, svg);
+      tx.textContent = s; tx.setAttribute("fill", c); tx.setAttribute("font-weight", "700");
+    });
+    y += ROW + GAP;
+    // punks
+    lab("punks", y);
+    t.secciones.forEach(m => m.frases.forEach(f => {
+      if (!f.punks_z) return;
+      for (const [j, v] of Object.entries(f.punks_z)) {
+        const b = f.inicio + Number(j) - 1;
+        const o = v >= 3.0 ? 1 : v >= 1.5 ? .5 : .08;
+        el("rect", { x: X(b), y, width: Math.max(1, XE(b + 1) - X(b) - 0.5), height: ROW, fill: css("--pipo"), opacity: o }, svg);
+      }
+    }));
+    y += ROW + GAP;
+    svg.setAttribute("height", y + 4);
+    // hover
+    const cursor = el("line", { x1: 0, x2: 0, y1: 26, y2: y, stroke: css("--acc"), "stroke-width": 1, opacity: 0 }, svg);
+    const tip = document.getElementById("tip");
+    svg.addEventListener("mousemove", ev => {
+      const r = svg.getBoundingClientRect();
+      const px = ev.clientX - r.left;
+      let bar = (px - LW) / PX + 1;
+      if (usarAlin) bar = interp(DATA.alineacion, bar, true);
+      const k = Math.floor(bar) - 1;
+      if (k < 0 || k >= n) { tip.style.display = "none"; cursor.setAttribute("opacity", 0); return; }
+      cursor.setAttribute("x1", X(k + 1)); cursor.setAttribute("x2", X(k + 1)); cursor.setAttribute("opacity", .8);
+      const seg = t.segmentos.find(s => s.inicio <= k + 1 && k + 1 <= s.fin);
+      const mac = t.secciones.find(s => s.inicio <= k + 1 && k + 1 <= s.fin);
+      const evs = (porCompas[k + 1] || []).map(e => `• ${e.detalle}`).join("<br>");
+      tip.innerHTML = `<b>Compás ${k + 1}</b> · ${fmt(t.grilla.t_primer_compas + k * t.grilla.compas_s)}<br>` +
+        `${mac ? mac.nombre : ""}${seg ? " · " + seg.nombre : ""}<br>` +
+        `groove: ${cp.groove[k]} · tops: ${cp.tops16[k] ? "16avos" : cp.tops[k] ? "sí" : "no"} · ganchos: ${cp.ganchos[k]}<br>` +
+        `energía ${cp.energia_db[k]} dB · graves ${cp.graves_db[k]} dB · ancho ${cp.ancho[k]}` + (evs ? `<br>${evs}` : "");
+      tip.style.display = "block";
+      tip.style.left = Math.min(window.innerWidth - 370, ev.clientX + 14) + "px";
+      tip.style.top = (ev.clientY + 14) + "px";
+    });
+    svg.addEventListener("mouseleave", () => { tip.style.display = "none"; cursor.setAttribute("opacity", 0); });
+    cont.appendChild(panel);
+  });
+}
+
+function hallazgos() {
+  const ul = document.getElementById("hall");
+  const lista = DATA.comparacion ? DATA.comparacion.hallazgos.concat(DATA.tracks[1].hallazgos || []) : (DATA.tracks[0].hallazgos || []);
+  ul.innerHTML = lista.map(h => `<li class="p${h.prioridad}"><span class="tag">P${h.prioridad} · ${h.nivel} · ${h.seccion}${h.compas ? " · c. " + h.compas : ""}</span><br>` +
+    `<b>${h.concepto}.</b> ${h.detalle}<span class="sug">→ ${h.sugerencia}</span></li>`).join("") || "<li>Sin hallazgos.</li>";
+}
+
+function tabla() {
+  if (!DATA.comparacion) return;
+  document.getElementById("panelComp").style.display = "";
+  document.getElementById("lblAlinear").style.display = "";
+  const c = x => x ? `${x.compases} · ${x.largo} c. · ${x.tiempo} · ${x.energia_rel_db > 0 ? "+" : ""}${x.energia_rel_db} dB` : "<b>— no está —</b>";
+  document.getElementById("tablaComp").innerHTML = "<tr><th>Sección</th><th>Referencia</th><th>Tu track</th><th>Diferencias</th></tr>" +
+    DATA.comparacion.tabla.map(f => `<tr><td><b>${f.seccion}</b></td><td>${c(f.ref)}</td><td>${c(f.mio)}</td><td>${f.diferencias.join("; ") || "—"}</td></tr>`).join("");
+}
+
+document.getElementById("titulo").textContent = "Arrangement · " + DATA.tracks.map(t => t.nombre).join(" vs ");
+document.getElementById("sub").textContent = DATA.tracks.length === 2 ? "Referencia arriba, tu track abajo" : "";
+document.getElementById("zoom").addEventListener("input", e => { PX = Number(e.target.value); dibujar(); });
+document.getElementById("alinear").addEventListener("change", e => { ALIGN = e.target.checked; dibujar(); });
+PX = Math.max(4, Math.min(14, Math.floor((window.innerWidth - LW - 80) / Math.max(...DATA.tracks.map(t => t.grilla.n_compases)))));
+document.getElementById("zoom").value = PX;
+dibujar(); hallazgos(); tabla();
+// Los colores se leen de las variables CSS al dibujar: si cambia el tema claro/oscuro, se redibuja.
+window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dibujar);
+</script>
+</body>
+</html>

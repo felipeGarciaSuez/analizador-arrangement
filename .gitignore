@@ -1,0 +1,25 @@
+# Entorno y caches
+.venv/
+__pycache__/
+*.pyc
+
+# Material personal de cada productor: no se sube
+analisis/
+referencias/*
+!referencias/README.md
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Audio y proyectos (derechos y tamaño)
+pruebas/audio/
+*.wav
+*.mp3
+*.aif
+*.aiff
+*.flac
+*.m4a
+*.ogg
+*.als
+
+# Lo que generan los ejemplos (se regenera con arreglo mapa)
+ejemplos/**/*.html

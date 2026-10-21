@@ -1,0 +1,30 @@
+name: Idea o mejora
+description: Algo nuevo que querés que haga la herramienta, un cambio en cómo recomienda, o algo del método.
+labels: ["mejora"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: La idea
+      description: Qué querés poder hacer y para qué te sirve en el estudio.
+      placeholder: "Que el reporte marque los compases donde el hook se repite igual tres frases seguidas."
+    validations:
+      required: true
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      options:
+        - Análisis del audio (qué mide, umbrales)
+        - Proyecto de Ableton (als / insertar)
+        - Mapa visual
+        - Cómo diagnostica y recomienda Claude (skills, conocimiento)
+        - Instalación o documentación
+        - Otra
+    validations:
+      required: true
+  - type: textarea
+    id: ejemplo
+    attributes:
+      label: Un ejemplo concreto
+      description: Un track de referencia (nombre, no el audio) y el compás donde se ve lo que querés detectar o explicar.

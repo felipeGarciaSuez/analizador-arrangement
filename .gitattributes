@@ -1,0 +1,5 @@
+* text=auto
+# cmd necesita CRLF (con LF los goto y las etiquetas pueden fallar)
+*.cmd text eol=crlf
+*.wav binary
+*.als binary

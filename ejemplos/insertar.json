@@ -1,0 +1,27 @@
+{
+ "salida": "mi track + mapeo.als",
+ "carpeta_samples": "Marcadores",
+ "color": 13,
+ "pistas": [
+  {"nombre": "FALTA · crash", "tipo": "audio",
+   "clips": [
+    {"en": "33.1", "hasta": "34.1", "nombre": "crash fuerte · entra el drop"},
+    {"en": "41.1", "hasta": "42.1", "nombre": "crash suave · arranca la 2ª frase"}
+   ]},
+  {"nombre": "FALTA · roll del build", "tipo": "audio",
+   "clips": [
+    {"en": "29.1", "hasta": "31.1", "nombre": "roll en 8avos"},
+    {"en": "31.1", "hasta": "32.1", "nombre": "roll en 16avos"}
+   ]},
+  {"nombre": "IDEA · vox rep", "tipo": "midi", "sin_dispositivos": true,
+   "clips": [
+    {"desde": "41.1", "hasta": "43.1", "nombre": "en el 2 y el 4, junto al clap",
+     "notas": [["41.2.1", 0.25, 60, 100], ["41.4.1", 0.25, 60, 100], ["42.2.1", 0.25, 60, 100], ["42.4.1", 0.25, 60, 100]]}
+   ]},
+  {"nombre": "MARCA · kick", "tipo": "audio",
+   "clips": [
+    {"en": "9.1", "hasta": "25.1", "nombre": "kick afuera en todo el break"},
+    {"en": "32.1", "hasta": "33.1", "nombre": "PIPO: todo afuera un compás"}
+   ]}
+ ]
+}

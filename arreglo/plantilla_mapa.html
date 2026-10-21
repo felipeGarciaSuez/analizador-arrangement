@@ -1,0 +1,496 @@
+<title>__TITULO__</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: una sola columna de lectura; cada mapa es una "vista de arrangement" de DAW con scroll propio. */
+:root {
+  --bg: #111216; --panel: #181a20; --panel-2: #21242c; --line: #2d313b; --fg: #e9e7e2; --muted: #9ba0ac;
+  --accent: #f2b134; --accent-ink: #1a1408; --clip-ink: #15161a;
+  --drums: #e06a5c; --kick: #ef7d66; --low: #e9984d; --vocal: #5bb8d9; --hook: #ab8de8; --fx: #8bbd6d;
+  --auto: #d4ab2e; --new: #f2b134; --grid: #252831;
+  --f-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", sans-serif;
+  --f-body: "Barlow", "Segoe UI", system-ui, sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg: #f1f2f4; --panel: #ffffff; --panel-2: #e9ebef; --line: #d4d7de; --fg: #1b1d22; --muted: #5a606d;
+    --accent: #b8760a; --accent-ink: #ffffff; --clip-ink: #ffffff;
+    --drums: #c44d3f; --kick: #d4573f; --low: #c2691d; --vocal: #1e84ab; --hook: #7353c2; --fx: #4b8730;
+    --auto: #9a790f; --new: #b8760a; --grid: #e2e4e9; color-scheme: light;
+  }
+}
+:root[data-theme="light"] {
+  --bg: #f1f2f4; --panel: #ffffff; --panel-2: #e9ebef; --line: #d4d7de; --fg: #1b1d22; --muted: #5a606d;
+  --accent: #b8760a; --accent-ink: #ffffff; --clip-ink: #ffffff;
+  --drums: #c44d3f; --kick: #d4573f; --low: #c2691d; --vocal: #1e84ab; --hook: #7353c2; --fx: #4b8730;
+  --auto: #9a790f; --new: #b8760a; --grid: #e2e4e9; color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.55 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 64px; display: grid; gap: 40px; }
+header { display: grid; gap: 10px; }
+.eyebrow { font: 600 13px/1 var(--f-display); letter-spacing: .14em; text-transform: uppercase; color: var(--accent); }
+h1 { font: 700 clamp(30px, 5vw, 46px)/1.02 var(--f-display); margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h2 { font: 700 28px/1.1 var(--f-display); margin: 0; text-wrap: balance; }
+h3 { font: 600 19px/1.2 var(--f-display); margin: 0; letter-spacing: .02em; }
+p { margin: 0; max-width: 68ch; }
+.muted { color: var(--muted); }
+.mono { font-family: var(--f-mono); font-size: 13px; font-variant-numeric: tabular-nums; }
+.leyenda { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 14px; color: var(--muted); }
+.leyenda span { display: inline-flex; align-items: center; gap: 7px; }
+.sw { width: 26px; height: 12px; border-radius: 2px; display: inline-block; }
+.zona { display: grid; gap: 18px; }
+.wrap > *, .zona > *, .bloque > * { min-width: 0; }
+.zona > header p { color: var(--muted); }
+.mapa { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding-block: 12px 10px; }
+.mapa-cab { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-inline: 14px; margin-bottom: 8px; }
+.mapa-cab .tag { font: 600 12px/1 var(--f-display); letter-spacing: .12em; text-transform: uppercase; padding: 4px 7px;
+  border-radius: 3px; background: var(--panel-2); color: var(--muted); }
+.mapa-cab .tag.prop { background: var(--accent); color: var(--accent-ink); }
+.scroll { overflow-x: auto; }
+svg text { font-family: var(--f-display); }
+.notas { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 520px), 1fr)); gap: 14px; }
+.nota { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 16px 18px; display: grid; gap: 8px;
+  min-width: 0; scroll-margin-top: 16px; }
+.nota:target, .nota.foco { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+.nota-cab { display: flex; gap: 10px; align-items: center; }
+.num { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--accent-ink);
+  font: 700 15px/26px var(--f-display); text-align: center; }
+.nota dl { margin: 0; display: grid; gap: 6px; }
+.nota dt { font: 600 12px/1.2 var(--f-display); letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.nota dd { margin: 0 0 4px; }
+.nota dd.genera { border-left: 3px solid var(--accent); padding-left: 10px; }
+.nota .donde { font-family: var(--f-mono); font-size: 12.5px; color: var(--muted); }
+.nota dd.ruta { font-family: var(--f-mono); font-size: 12.5px; white-space: pre-wrap; overflow-wrap: anywhere; user-select: all;
+  background: var(--panel-2); padding: 6px 8px; border-radius: 4px; }
+.bloque { display: grid; gap: 12px; }
+.paneles { display: grid; gap: 14px; }
+.paneles > * { min-width: 0; }
+.curvas-ley { padding: 10px 14px 0; }
+.curvas-ley b { color: var(--fg); font-weight: 600; }
+.panel { margin: 0; }
+.panel figcaption { padding: 8px 14px 2px; max-width: 78ch; color: var(--fg); font-size: 15px; }
+.panel figcaption::before { content: "→ "; color: var(--accent); font-weight: 600; }
+.items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 10px 22px; }
+.item { padding-block: 10px; border-top: 1px solid var(--line); min-width: 0; }
+.item b { font: 600 17px/1.25 var(--f-display); letter-spacing: .02em; display: block; margin-bottom: 3px; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) { .nota { transition: border-color .2s, box-shadow .2s; } }
+</style>
+
+<div class="wrap" id="app">
+  <header>
+    <div class="eyebrow" id="sub"></div>
+    <h1 id="tit"></h1>
+    <p id="intro" class="muted"></p>
+    <div class="leyenda" id="leyenda"></div>
+  </header>
+</div>
+
+<script>
+const DATA = __DATA__;
+const NS = "http://www.w3.org/2000/svg";
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const ROL = { bateria: "--drums", kick: "--kick", bajo: "--low", voz: "--vocal", hook: "--hook", fx: "--fx", auto: "--auto", nuevo: "--new" };
+function el(tag, attrs, parent, text) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (text !== undefined) e.textContent = text;
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function h(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
+
+function leyenda() {
+  const L = document.getElementById("leyenda");
+  const items = [
+    ["suena (igual que hoy)", `background:${css("--vocal")}`],
+    ["cambia el tratamiento", `background:${css("--hook")};box-shadow:inset 0 0 0 2px ${css("--accent")}`],
+    ["elemento nuevo", `background:repeating-linear-gradient(135deg,${css("--new")} 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px ${css("--new")}`],
+    ["sale respecto de hoy", `box-shadow:inset 0 0 0 1px ${css("--muted")};background:transparent;outline:1px dashed ${css("--muted")};outline-offset:-1px`],
+    ["referencia: fuerte / suave", `background:linear-gradient(90deg,${css("--low")} 50%,color-mix(in srgb,${css("--low")} 40%,transparent) 50%)`],
+  ];
+  L.innerHTML = "";
+  for (const [t, s] of items) { const sp = h("span"); const sw = h("i", "sw"); sw.setAttribute("style", s); sp.append(sw, t); L.append(sp); }
+}
+
+function runs(celdas) {
+  const out = []; let i = 0;
+  while (i < celdas.length) {
+    const c = celdas[i]; let j = i;
+    while (j + 1 < celdas.length && celdas[j + 1].e === c.e && (celdas[j + 1].t || "") === (c.t || "") && (celdas[j + 1].n || 0) === (c.n || 0)) j++;
+    out.push({ a: i, b: j, c }); i = j + 1;
+  }
+  return out;
+}
+
+function mapaSVG(zona, mapa, cont) {
+  const nb = zona.hasta - zona.desde + 1;
+  const narrow = cont.clientWidth < 640;
+  const LW = narrow ? 118 : 168;
+  const bw = Math.max(narrow ? 9 : 7, Math.min(16, Math.floor((cont.clientWidth - LW - 12) / nb)));
+  const RH = 15, G = 4, top = mapa.tipo === "ref" ? 40 : 28;
+  const nl = mapa.carriles.length;
+  const H = top + 24 + nl * (RH + G) + 46;
+  const W = LW + nb * bw + 10;
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": mapa.titulo });
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: `hatch-${zona.id}-${mapa.tipo}`, width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 6, height: 6, fill: "transparent" }, pat);
+  el("rect", { width: 3, height: 6, fill: css("--new") }, pat);
+  const X = k => LW + (k - zona.desde) * bw;
+  // grilla y regla
+  for (let k = zona.desde; k <= zona.hasta + 1; k++) {
+    const rel = k - zona.desde;
+    if (rel % 8 === 0) {
+      el("line", { x1: X(k), x2: X(k), y1: 16, y2: H - 8, stroke: css("--line"), "stroke-width": 1 }, svg);
+      if (k <= zona.hasta) {
+        el("text", { x: X(k) + 3, y: 13, fill: css("--fg"), "font-size": 12, "font-weight": 600 }, svg, k);
+        if (mapa.compas_ref) {
+          const rc = mapa.compas_ref[rel];
+          if (rc > 0) el("text", { x: X(k) + 3, y: 27, fill: css("--muted"), "font-size": 10.5 }, svg, `ref ${rc}`);
+        }
+      }
+    } else if (rel % 4 === 0) {
+      el("line", { x1: X(k), x2: X(k), y1: top, y2: H - 8, stroke: css("--grid"), "stroke-width": 1 }, svg);
+    }
+  }
+  // secciones
+  for (const [a, b, nombre] of mapa.secciones || []) {
+    const x0 = X(Math.max(a, zona.desde)), x1 = X(Math.min(b, zona.hasta) + 1);
+    el("rect", { x: x0 + 1, y: top, width: Math.max(1, x1 - x0 - 2), height: 18, rx: 2, fill: css("--panel-2") }, svg);
+    const t = el("text", { x: x0 + 5, y: top + 13, fill: css("--fg"), "font-size": 12, "font-weight": 600 }, svg, nombre);
+    if (x1 - x0 < nombre.length * 6.2 + 8) t.textContent = nombre.slice(0, Math.max(1, Math.floor((x1 - x0 - 8) / 6.2)));
+    el("title", {}, t, nombre);
+  }
+  let y = top + 24;
+  const marcados = new Set();
+  for (const c of mapa.carriles) {
+    const col = css(ROL[c.rol] || "--fx");
+    const lab = el("text", { x: 6, y: y + RH - 3, fill: c.rol === "nuevo" ? css("--accent") : css("--muted"), "font-size": narrow ? 11 : 12.5, "font-weight": c.rol === "nuevo" ? 700 : 500 }, svg, c.nombre);
+    el("title", {}, lab, c.nombre);
+    for (const r of runs(c.celdas)) {
+      const e = r.c.e; if (e === "off") continue;
+      const x = X(zona.desde + r.a) + 1, w = (r.b - r.a + 1) * bw - 2;
+      let rect;
+      if (e === "on" || e === "fuerte") rect = el("rect", { x, y, width: w, height: RH, rx: 2, fill: col }, svg);
+      else if (e === "suave") rect = el("rect", { x, y, width: w, height: RH, rx: 2, fill: col, "fill-opacity": 0.38 }, svg);
+      else if (e === "mod") rect = el("rect", { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: RH - 1.5, rx: 2, fill: col, stroke: css("--accent"), "stroke-width": 2 }, svg);
+      else if (e === "new") rect = el("rect", { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: RH - 1.5, rx: 2, fill: `url(#hatch-${zona.id}-${mapa.tipo})`, stroke: css("--new"), "stroke-width": 1.5 }, svg);
+      else if (e === "sale") rect = el("rect", { x: x + 0.5, y: y + 0.5, width: w - 1, height: RH - 1, rx: 2, fill: "none", stroke: css("--muted"), "stroke-width": 1, "stroke-dasharray": "3 2" }, svg);
+      const desc = `${c.nombre} · c. ${zona.desde + r.a}–${zona.desde + r.b}` + (r.c.t ? ` · ${r.c.t}` : "") + (e === "sale" ? " · sale" : "") + (r.c.v !== undefined ? ` · ancho ${r.c.v}` : "");
+      el("title", {}, rect, desc);
+      if (r.c.t && w > r.c.t.length * 5.6 + (r.c.n ? 16 : 8)) {
+        el("text", { x: x + (r.c.n ? 11 : 4), y: y + RH - 4, fill: (e === "new") ? css("--fg") : css("--clip-ink"), "font-size": 10.5, "font-weight": 600, "pointer-events": "none" }, svg, r.c.t);
+      }
+      if (r.c.n && !marcados.has(`${r.c.n}-${c.nombre}`)) {
+        marcados.add(`${r.c.n}-${c.nombre}`);
+        const a = el("a", { href: `#nota-${zona.id}-${r.c.n}` }, svg);
+        a.addEventListener("click", ev => { ev.preventDefault(); foco(`nota-${zona.id}-${r.c.n}`); });
+        el("circle", { cx: x + 1, cy: y + 1, r: 8, fill: css("--accent"), stroke: css("--panel"), "stroke-width": 2 }, a);
+        el("text", { x: x + 1, y: y + 5, "text-anchor": "middle", fill: css("--accent-ink"), "font-size": 11, "font-weight": 700 }, a, r.c.n);
+        el("title", {}, a, `Nota ${r.c.n}`);
+      }
+    }
+    y += RH + G;
+  }
+  // energía
+  y += 6;
+  el("text", { x: 6, y: y + 14, fill: css("--muted"), "font-size": 11.5 }, svg, mapa.energia_titulo || "energía");
+  const EH = 30;
+  let d = "", abierto = false;
+  mapa.energia.forEach((v, i) => {
+    const xm = X(zona.desde + i) + bw / 2;
+    if (v === null || v === undefined) { abierto = false; return; }
+    const yy = y + EH - v * EH;
+    d += (abierto ? "L" : "M") + xm.toFixed(1) + " " + yy.toFixed(1) + " ";
+    abierto = true;
+  });
+  el("line", { x1: LW, x2: X(zona.hasta + 1), y1: y + EH, y2: y + EH, stroke: css("--line") }, svg);
+  el("path", { d, fill: "none", stroke: mapa.tipo === "propuesta" ? css("--accent") : css("--fg"), "stroke-width": 2, "stroke-linejoin": "round", "stroke-opacity": mapa.tipo === "ref" ? 0.7 : 1 }, svg);
+  return svg;
+}
+
+function foco(id) {
+  const n = document.getElementById(id); if (!n) return;
+  document.querySelectorAll(".nota.foco").forEach(x => x.classList.remove("foco"));
+  n.classList.add("foco");
+  n.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+}
+
+function dibujar() {
+  leyenda();
+  const app = document.getElementById("app");
+  app.querySelectorAll(".zona,.bloque").forEach(x => x.remove());
+  for (const z of DATA.zonas) {
+    const sec = h("section", "zona"); sec.id = z.id;
+    const hd = h("header"); hd.append(h("div", "eyebrow", `Compases ${z.desde}–${z.hasta} del proyecto`), h("h2", "", z.titulo));
+    if (z.intro) hd.append(h("p", "", z.intro));
+    sec.append(hd);
+    app.append(sec);
+    for (const m of z.mapas) {
+      const box = h("div", "mapa");
+      const cab = h("div", "mapa-cab");
+      const tag = h("span", "tag" + (m.tipo === "propuesta" ? " prop" : ""), m.tipo === "ref" ? "Referencia" : m.tipo === "hoy" ? "Hoy" : "Propuesta");
+      cab.append(tag, h("h3", "", m.titulo));
+      if (m.subtitulo) cab.append(h("span", "muted mono", m.subtitulo));
+      const sc = h("div", "scroll");
+      box.append(cab, sc);
+      sec.append(box);
+      sc.append(mapaSVG(z, m, sc));
+    }
+    if (z.notas.length) {
+      const ns = h("div", "notas");
+      for (const n of z.notas) {
+        const card = h("article", "nota"); card.id = `nota-${z.id}-${n.n}`;
+        const nc = h("div", "nota-cab"); nc.append(h("span", "num", n.n), h("h3", "", n.titulo));
+        card.append(nc);
+        if (n.donde) card.append(h("div", "donde", n.donde));
+        const dl = h("dl");
+        for (const [k, lab] of [["cambia", "Qué cambia"], ["porque", "Por qué"], ["genera", "Qué genera"], ["ref", "En las referencias"]]) {
+          if (!n[k]) continue;
+          dl.append(h("dt", "", lab));
+          const dd = h("dd", k === "genera" ? "genera" : "", n[k]);
+          dl.append(dd);
+        }
+        card.append(dl);
+        ns.append(card);
+      }
+      sec.append(ns);
+    }
+  }
+  const primeraZona = app.querySelector(".zona");
+  for (const b of DATA.bloques) {
+    const sec = h("section", "bloque");
+    if (b.id) sec.id = b.id;
+    sec.append(h("h2", "", b.titulo));
+    if (b.intro) sec.append(h("p", "muted", b.intro));
+    if (b.arriba && primeraZona) app.insertBefore(sec, primeraZona); else app.append(sec);
+    if (b.tipo === "zoom") {
+      const box = h("div", "mapa"); const sc = h("div", "scroll"); box.append(sc); sec.append(box);
+      sc.append(zoomSVG(b, sc));
+      continue;
+    }
+    if (b.tipo === "curvas") {
+      const box = h("figure", "mapa panel");
+      const sc = h("div", "scroll"); box.append(sc); sec.append(box);
+      sc.append(curvasSVG(b, sc));
+      const ley = h("div", "leyenda curvas-ley");
+      for (const s of b.series) {
+        const sp = h("span"); const sw = h("i", "sw");
+        sw.setAttribute("style", `height:4px;background:${css(colorSerie(s, b.series))}`);
+        sp.append(sw, `${s.nombre} · ${s.medida} · `);
+        const n = h("b", "", `${s.escalones} escalones`); sp.append(n);
+        ley.append(sp);
+      }
+      box.append(ley);
+      if (b.nota) box.append(h("figcaption", "", b.nota));
+      continue;
+    }
+    if (b.tipo === "grilla") {
+      const lista = h("div", "paneles");
+      sec.append(lista);
+      b.paneles.forEach((pan, i) => {
+        const box = h("figure", "mapa panel");
+        const cab = h("div", "mapa-cab");
+        cab.append(h("span", "tag" + (pan.ref ? "" : " prop"), pan.ref ? "Referencia" : "Tu track"), h("h3", "", pan.titulo));
+        if (pan.subtitulo) cab.append(h("span", "muted mono", pan.subtitulo));
+        const sc = h("div", "scroll");
+        box.append(cab, sc);
+        lista.append(box);
+        sc.append(grillaSVG(pan, sc, `${b.id || "g"}-${i}`));
+        if (pan.nota) { const cap = h("figcaption", "", pan.nota); box.append(cap); }
+      });
+      if (b.leyenda) sec.append(h("p", "muted mono", b.leyenda));
+      continue;
+    }
+    if (b.tipo === "sonidos") {
+      const ns = h("div", "notas");
+      for (const s of b.items) {
+        const card = h("article", "nota"); card.id = `sonido-${s.n}`;
+        const nc = h("div", "nota-cab"); nc.append(h("span", "num", s.n), h("h3", "", s.t));
+        card.append(nc);
+        if (s.donde) card.append(h("div", "donde", s.donde));
+        const dl = h("dl");
+        for (const [k, lab] of [["genera", "Qué genera"], ["buscar", "Qué buscar"], ["como", "Cómo armarlo"], ["pista", "En el mapeo"], ["archivo", "Listo para usar"], ["libreria", "De tu librería"], ["cuidado", "Cuidado con"]]) {
+          if (!s[k]) continue;
+          dl.append(h("dt", "", lab));
+          const val = Array.isArray(s[k]) ? s[k].join("\n") : s[k];
+          const dd = h("dd", k === "genera" ? "genera" : (k === "archivo" || k === "libreria" || k === "pista") ? "ruta" : "", val);
+          dl.append(dd);
+        }
+        card.append(dl);
+        ns.append(card);
+      }
+      sec.append(ns);
+      continue;
+    }
+    const it = h("div", "items");
+    for (const x of b.items) { const d = h("div", "item"); d.append(h("b", "", x.t), h("p", "", x.d)); it.append(d); }
+    sec.append(it);
+  }
+}
+
+const COLORES_REF = ["--vocal", "--hook", "--fx", "--low"];
+function colorSerie(s, series) {
+  if (s.tipo === "propuesta") return "--accent";
+  if (s.tipo === "hoy") return "--drums";
+  const refs = series.filter(x => x.tipo === "ref");  // cada referencia, un color, en el orden del spec
+  return COLORES_REF[Math.max(0, refs.indexOf(s)) % COLORES_REF.length];
+}
+
+function curvasSVG(b, cont) {
+  // Energía por compás de cada serie, en la misma escala: 1 = 0 dB, 0.5 = −7 dB, 0 = −14 dB.
+  const nb = b.hasta - b.desde + 1;
+  const narrow = cont.clientWidth < 640;
+  const LW = 46, top = 24, CH = narrow ? 150 : 190;
+  const bw = Math.max(narrow ? 5 : 6, Math.min(14, (cont.clientWidth - LW - 14) / nb));
+  const W = LW + nb * bw + 10, H = top + CH + 28;
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": b.titulo });
+  const X = k => LW + (k - b.desde) * bw;
+  const Y = v => top + CH - v * CH;
+  (b.secciones || []).forEach(([a, z, nombre], i) => {
+    const x0 = X(Math.max(a, b.desde)), x1 = X(Math.min(z, b.hasta) + 1);
+    if (i % 2 === 0) el("rect", { x: x0, y: top, width: x1 - x0, height: CH, fill: css("--panel-2"), "fill-opacity": 0.55 }, svg);
+    const t = el("text", { x: x0 + 3, y: top - 7, fill: css("--muted"), "font-size": 10.5 }, svg, nombre);
+    if (x1 - x0 < nombre.length * 5.4 + 6) t.textContent = nombre.slice(0, Math.max(0, Math.floor((x1 - x0 - 6) / 5.4)));
+  });
+  for (const [v, lab] of [[1, "0 dB"], [0.5, "−7"], [0, "−14"]]) {
+    el("line", { x1: LW, x2: X(b.hasta + 1), y1: Y(v), y2: Y(v), stroke: css("--line"), "stroke-dasharray": v === 1 ? "" : "3 3" }, svg);
+    el("text", { x: LW - 6, y: Y(v) + 4, "text-anchor": "end", fill: css("--muted"), "font-size": 11 }, svg, lab);
+  }
+  for (let k = b.desde; k <= b.hasta + 1; k += 8) {
+    el("line", { x1: X(k), x2: X(k), y1: top, y2: top + CH, stroke: css("--grid") }, svg);
+    if (k <= b.hasta) el("text", { x: X(k) + 3, y: top + CH + 16, fill: css("--fg"), "font-size": 12, "font-weight": 600 }, svg, k);
+  }
+  const orden = [...b.series].sort((p, q) => (p.tipo === "propuesta") - (q.tipo === "propuesta"));
+  for (const s of orden) {
+    let d = "", abierto = false;
+    s.valores.forEach((v, i) => {
+      if (v === null || v === undefined) { abierto = false; return; }
+      const x0 = X(b.desde + i), x1 = x0 + bw, y = Y(v).toFixed(1);
+      d += (abierto ? `L${x0.toFixed(1)} ${y} ` : `M${x0.toFixed(1)} ${y} `) + `L${x1.toFixed(1)} ${y} `;
+      abierto = true;
+    });
+    const prop = s.tipo === "propuesta";
+    el("path", { d, fill: "none", stroke: css(colorSerie(s, b.series)), "stroke-width": prop ? 3.2 : 2, "stroke-linejoin": "round",
+                 "stroke-opacity": s.tipo === "ref" ? 0.8 : 1, "stroke-dasharray": s.tipo === "hoy" ? "5 3" : "" }, svg);
+  }
+  return svg;
+}
+
+function grillaSVG(pan, cont, uid) {
+  // Un casillero por 16avo. x/# = suena, - = suena bajo, n = nuevo (rayado), s = sale (punteado).
+  const n = pan.compases * 16;
+  const narrow = cont.clientWidth < 640;
+  const LW = narrow ? 112 : 168;
+  const cw = Math.max(narrow ? 6 : 7, Math.min(20, Math.floor((cont.clientWidth - LW - 10) / n)));
+  const RH = 16, G = 4, top = 30;
+  const H = top + pan.filas.length * (RH + G) + 6;
+  const W = LW + n * cw + 8;
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": pan.titulo });
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: `hatch-${uid}`, width: 5, height: 5, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 2.5, height: 5, fill: css("--new") }, pat);
+  const X = i => LW + i * cw;
+  for (let i = 0; i <= n; i++) {
+    const bar = i % 16 === 0, beat = i % 4 === 0;
+    if (!bar && !beat && cw < 9) continue;
+    el("line", { x1: X(i), x2: X(i), y1: bar ? 4 : top - 4, y2: H - 4, stroke: bar ? css("--line") : beat ? css("--grid") : css("--panel-2"), "stroke-width": bar ? 1.5 : 1 }, svg);
+    if (bar && i < n) {
+      const num = pan.desde + i / 16;
+      el("text", { x: X(i) + 4, y: 15, fill: css("--fg"), "font-size": 13, "font-weight": 700 }, svg, (pan.ref ? "c. " : "") + num);
+    } else if (beat && i < n && cw * 4 >= 22) {
+      el("text", { x: X(i) + 3, y: 25, fill: css("--muted"), "font-size": 10 }, svg, `.${(i % 16) / 4 + 1}`);
+    }
+  }
+  let y = top;
+  for (const f of pan.filas) {
+    const col = css(ROL[f.rol] || "--fx");
+    const lab = el("text", { x: 6, y: y + RH - 4, fill: f.rol === "nuevo" ? css("--accent") : css("--muted"), "font-size": narrow ? 11 : 12.5, "font-weight": f.rol === "nuevo" ? 700 : 500 }, svg, f.nombre);
+    el("title", {}, lab, f.nombre + (f.detalle ? ` · ${f.detalle}` : ""));
+    const s = f.celdas || "";
+    let i = 0;
+    while (i < n) {
+      const c = s[i] || ".";
+      if (c === ".") { i++; continue; }
+      let j = i;
+      const sostenido = c === "#" || c === "-";
+      if (sostenido) while (j + 1 < n && s[j + 1] === c) j++;
+      const x = X(i) + 1, w = (j - i + 1) * cw - 2, hh = RH;
+      let r;
+      if (c === "x" || c === "#") r = el("rect", { x, y, width: Math.max(2, w), height: hh, rx: 1.5, fill: col }, svg);
+      else if (c === "-" || c === "o") r = el("rect", { x, y, width: Math.max(2, w), height: hh, rx: 1.5, fill: col, "fill-opacity": 0.38 }, svg);
+      else if (c === "n") r = el("rect", { x: x + 0.5, y: y + 0.5, width: Math.max(2, w - 1), height: hh - 1, rx: 1.5, fill: `url(#hatch-${uid})`, stroke: css("--new"), "stroke-width": 1.25 }, svg);
+      else if (c === "s") r = el("rect", { x: x + 0.5, y: y + 0.5, width: Math.max(2, w - 1), height: hh - 1, rx: 1.5, fill: "none", stroke: css("--muted"), "stroke-dasharray": "2 2" }, svg);
+      if (r) {
+        const p0 = pan.desde + Math.floor(i / 16), b0 = Math.floor((i % 16) / 4) + 1, s0 = (i % 4) + 1;
+        el("title", {}, r, `${f.nombre} · ${p0}.${b0}.${s0}` + (j > i ? ` → ${j - i + 1} dieciseisavos` : "") + (f.detalle ? ` · ${f.detalle}` : ""));
+      }
+      i = j + 1;
+    }
+    y += RH + G;
+  }
+  return svg;
+}
+
+function zoomSVG(b, cont) {
+  const nbar = b.hasta - b.desde + 1, nbeat = nbar * 4;
+  const narrow = cont.clientWidth < 640;
+  const LW = narrow ? 128 : 190;
+  const bw = Math.max(narrow ? 14 : 12, Math.min(30, Math.floor((cont.clientWidth - LW - 12) / nbeat)));
+  const RH = 18, G = 5, top = 30;
+  const H = top + b.carriles.length * (RH + G) + 12;
+  const W = LW + nbeat * bw + 10;
+  const svg = el("svg", { width: W, height: H, viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": b.titulo });
+  const defs = el("defs", {}, svg);
+  const pat = el("pattern", { id: "hatch-zoom", width: 6, height: 6, patternUnits: "userSpaceOnUse", patternTransform: "rotate(45)" }, defs);
+  el("rect", { width: 3, height: 6, fill: css("--new") }, pat);
+  const X = pos => LW + (pos - b.desde) * 4 * bw;
+  for (let q = 0; q <= nbeat; q++) {
+    const pos = b.desde + q / 4, esBar = q % 4 === 0;
+    el("line", { x1: X(pos), x2: X(pos), y1: esBar ? 4 : top - 4, y2: H - 6, stroke: esBar ? css("--line") : css("--grid"), "stroke-width": 1 }, svg);
+    if (esBar && q < nbeat) el("text", { x: X(pos) + 4, y: 15, fill: css("--fg"), "font-size": 13, "font-weight": 700 }, svg, b.desde + q / 4);
+    else if (q < nbeat) el("text", { x: X(pos) + 3, y: 25, fill: css("--muted"), "font-size": 10 }, svg, `.${(q % 4) + 1}`);
+  }
+  let y = top;
+  for (const c of b.carriles) {
+    const col = css(ROL[c.rol] || "--fx");
+    const lab = el("text", { x: 6, y: y + RH - 5, fill: c.rol === "nuevo" ? css("--accent") : css("--muted"), "font-size": narrow ? 11 : 12.5, "font-weight": c.rol === "nuevo" ? 700 : 500 }, svg, c.nombre);
+    el("title", {}, lab, c.nombre);
+    for (const e of c.eventos) {
+      const x = X(e.a) + 1, w = Math.max(4, X(e.b) - X(e.a) - 2);
+      let r;
+      if (e.estado === "new") r = el("rect", { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: RH - 1.5, rx: 2, fill: "url(#hatch-zoom)", stroke: css("--new"), "stroke-width": 1.5 }, svg);
+      else if (e.estado === "mod") r = el("rect", { x: x + 0.75, y: y + 0.75, width: w - 1.5, height: RH - 1.5, rx: 2, fill: col, stroke: css("--accent"), "stroke-width": 2 }, svg);
+      else if (e.estado === "sale") r = el("rect", { x: x + 0.5, y: y + 0.5, width: w - 1, height: RH - 1, rx: 2, fill: "none", stroke: css("--muted"), "stroke-dasharray": "3 2" }, svg);
+      else if (e.estado === "silencio") r = el("rect", { x, y, width: w, height: RH, rx: 2, fill: css("--panel-2"), stroke: css("--accent"), "stroke-dasharray": "2 2" }, svg);
+      else r = el("rect", { x, y, width: w, height: RH, rx: 2, fill: col }, svg);
+      el("title", {}, r, `${c.nombre} · ${e.a.toFixed(2)}–${e.b.toFixed(2)}` + (e.t ? ` · ${e.t}` : ""));
+      if (e.t && w > e.t.length * 5.8 + (e.n ? 16 : 8)) el("text", { x: x + (e.n ? 12 : 5), y: y + RH - 5, fill: (e.estado === "new" || e.estado === "silencio" || e.estado === "sale") ? css("--fg") : css("--clip-ink"), "font-size": 11, "font-weight": 600, "pointer-events": "none" }, svg, e.t);
+      if (e.n) {
+        const a = el("a", { href: `#sonido-${e.n}` }, svg);
+        a.addEventListener("click", ev => { ev.preventDefault(); foco(`sonido-${e.n}`); });
+        el("circle", { cx: x + 1, cy: y + 1, r: 8, fill: css("--accent"), stroke: css("--panel"), "stroke-width": 2 }, a);
+        el("text", { x: x + 1, y: y + 5, "text-anchor": "middle", fill: css("--accent-ink"), "font-size": 11, "font-weight": 700 }, a, e.n);
+      }
+    }
+    y += RH + G;
+  }
+  return svg;
+}
+
+document.getElementById("tit").textContent = DATA.titulo;
+document.getElementById("sub").textContent = DATA.subtitulo;
+document.getElementById("intro").textContent = DATA.intro;
+dibujar();
+let rt; window.addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(dibujar, 150); });
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", dibujar);
+new MutationObserver(dibujar).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+</script>

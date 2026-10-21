@@ -1,0 +1,29 @@
+name: Pruebas
+
+# Corre la prueba de punta a punta (pruebas/verificar.py) en cada PR y en cada push a main.
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verificar:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Instalar dependencias
+        run: python -m pip install -r requirements.txt
+
+      - name: Compilar el código
+        run: python -m compileall -q arreglo pruebas
+
+      - name: Prueba de punta a punta (tracks sintéticos, mapa de ejemplo, skills)
+        run: python -X utf8 pruebas/verificar.py

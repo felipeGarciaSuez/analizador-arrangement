@@ -1,0 +1,111 @@
+{
+ "titulo_pagina": "Ejemplo · mapa 1–48",
+ "titulo": "Del 1 al 48: que el break descanse y el drop avance",
+ "subtitulo": "Ejemplo con el track sintético mio_sintetico · 126 BPM · el .als está simulado en ejemplos/mapa/als.json",
+ "intro": "Así se ve una propuesta: arriba lo que suena hoy (sacado del .als), abajo lo que cambia. Lo rayado es algo que falta y todavía no tiene sonido elegido; lo punteado, algo que sale. Las tarjetas numeradas explican qué genera cada cambio.",
+ "als": "ejemplos/mapa/als.json",
+ "modelo_energia": "estimada",
+ "carriles": [
+  {"id": "hp", "nombre": "HP del kick", "rol": "auto", "automatizacion": {"pista": "KICK", "parametro": "Device On", "etiqueta": "HP"}},
+  {"id": "kick", "nombre": "KICK", "rol": "kick", "pistas": ["KICK"], "grupo_hp": true},
+  {"id": "clap", "nombre": "CLAP", "rol": "bateria", "pistas": ["CLAP"]},
+  {"id": "hats", "nombre": "HATS", "rol": "bateria", "pistas": ["HATS"]},
+  {"id": "roll", "nombre": "SNARE ROLL", "rol": "bateria", "pistas": ["SNARE ROLL"]},
+  {"id": "bajo", "nombre": "BASS", "rol": "bajo", "pistas": ["BASS"], "grupo_hp": true},
+  {"id": "pad", "nombre": "PAD", "rol": "hook", "pistas": ["PAD"]},
+  {"id": "stabs", "nombre": "STABS", "rol": "hook", "pistas": ["STABS"]},
+  {"id": "voz", "nombre": "VOCAL", "rol": "voz", "pistas": ["VOCAL"]},
+  {"id": "riser", "nombre": "RISER", "rol": "fx", "pistas": ["RISER"]},
+  {"id": "n_roll", "nombre": "FALTA · roll del build", "rol": "nuevo", "solo_propuesta": true},
+  {"id": "n_crash", "nombre": "FALTA · crash", "rol": "nuevo", "solo_propuesta": true},
+  {"id": "n_rep", "nombre": "FALTA · vox rep (lift)", "rol": "nuevo", "solo_propuesta": true}
+ ],
+ "zonas": [
+  {
+   "id": "z1",
+   "titulo": "Break con contraste, build con roll y PIPO, drop con lift",
+   "intro": "Hoy el kick no para nunca: el break no descansa y el drop no tiene contra qué pegar. Además el build es solo un riser y el drop repite la misma frase dos veces.",
+   "desde": 1,
+   "hasta": 48,
+   "referencias": [],
+   "secciones_hoy": [[1, 8, "Intro"], [9, 24, "Break (kick completo)"], [25, 32, "Build: solo riser"], [33, 48, "Drop 1"]],
+   "secciones_propuesta": [[1, 8, "Intro"], [9, 24, "Break sin kick"], [25, 32, "Build: roll + PIPO"], [33, 40, "Drop · chill"], [41, 48, "Drop · lift"]],
+   "cambios": [
+    {"carril": "kick", "desde": 9, "hasta": 24, "estado": "off", "nota": 1},
+    {"carril": "kick", "desde": 25, "hasta": 31, "estado": "mod", "etiqueta": "vuelve con HP", "nota": 2},
+    {"carril": "hp", "desde": 25, "hasta": 31, "estado": "new", "etiqueta": "HP abre", "hp": 0.6},
+    {"carril": "kick", "desde": 32, "hasta": 32, "estado": "off"},
+    {"carril": "n_roll", "desde": 29, "hasta": 31, "estado": "new", "etiqueta": "8avos → 16avos", "nota": 2},
+    {"carril": "n_crash", "desde": 33, "hasta": 33, "estado": "new", "etiqueta": "fuerte", "nota": 3},
+    {"carril": "n_crash", "desde": 41, "hasta": 41, "estado": "new", "etiqueta": "suave"},
+    {"carril": "n_rep", "desde": 41, "hasta": 48, "estado": "new", "etiqueta": "lift", "nota": 3}
+   ],
+   "notas": [
+    {"n": 1, "titulo": "El break descansa de verdad", "donde": "Break · compases 9–24",
+     "cambia": "Sale el kick del 9 al 24. Quedan clap, hats, pad y la voz.",
+     "porque": "Sin graves en el pulso la pista deja de bailar y la atención queda libre para el pad y la voz.",
+     "genera": "Descanso y escucha: el oyente se acerca al hook. Y deja el hueco que el drop va a llenar.",
+     "ref": "London's On Fire, break 1 (c. 33–48): kick con HP, el vocal al frente."},
+    {"n": 2, "titulo": "Un build que avisa", "donde": "Build · compases 25–32",
+     "cambia": "El kick vuelve con HP y el filtro abre de a poco; un roll de snare entra en el 29 en 8avos y pasa a 16avos; el 32 queda vacío (PIPO).",
+     "porque": "Rep + roll + rise: tres capas de tensión que crecen juntas. El PIPO corta todo un compás antes del drop.",
+     "genera": "Expectativa y alerta: el cuerpo se prepara para el golpe, y el silencio del 32 hace que el 33 pegue el doble.",
+     "ref": "London's On Fire c. 49–56: build de 6 compases y PIPO en el 55–56."},
+    {"n": 3, "titulo": "El drop avanza en su segunda frase", "donde": "Drop 1 · 33 y 41",
+     "cambia": "Crash fuerte en el 33; en el 41 (2ª frase) entra un vox rep y un crash más suave.",
+     "porque": "Sin lift, la 2ª frase de 8 es una copia de la 1ª y el drop se estanca.",
+     "genera": "Progreso: el drop sigue subiendo aunque el hook sea el mismo.",
+     "ref": "London's On Fire c. 65: vuelven el vox rep y la SD perc del bass drop."}
+   ]
+  }
+ ],
+ "bloques": [
+  {"id": "curvas", "tipo": "curvas", "arriba": true, "zona": "z1",
+   "titulo": "La curva de energía, compás por compás",
+   "intro": "Energía estimada con lo que pesa cada elemento en una mezcla de tech house (kick + bajo ≈ 90 %). Un escalón es un salto de más de 2 dB de un compás al siguiente.",
+   "nota": "Hoy la curva es plana (0 escalones): no hay descanso ni golpe. La propuesta suma 4, todos en bordes de sección y con intención: baja en el 9 (break), sube en el 25 (build), corta en el 32 (PIPO) y explota en el 33."},
+  {"id": "grilla", "tipo": "grilla",
+   "titulo": "El cambio de frase, 16avo por 16avo",
+   "intro": "Cada casillero es un 16avo. Sólido: lo que suena hoy. Rayado: lo que falta (dónde va, no qué sonido usar).",
+   "paneles": [
+    {"desde": 40, "compases": 2, "titulo": "40–41 · entrada de la 2ª frase", "subtitulo": "propuesta: crash suave + vox rep en el 41",
+     "filas": [
+      {"nombre": "KICK", "rol": "kick", "celdas": "x...x...x...x...x...x...x...x..."},
+      {"nombre": "CLAP", "rol": "bateria", "celdas": "....x.......x.......x.......x..."},
+      {"nombre": "HATS", "rol": "bateria", "celdas": "..x...x...x...x...x...x...x...x."},
+      {"nombre": "BASS", "rol": "bajo", "celdas": "..x...x...x...x...x...x...x...x."},
+      {"nombre": "STABS", "rol": "hook", "celdas": "........x..x.....x.....x........"},
+      {"nombre": "FALTA · crash", "rol": "nuevo", "celdas": "................n###############", "detalle": "suave, largo"},
+      {"nombre": "FALTA · vox rep", "rol": "nuevo", "celdas": "....................n.......n...", "detalle": "en el 2 y el 4, contesta al clap"}
+     ],
+     "nota": "El vox rep cae junto al clap: suma sin ensuciar el hueco del bajo."}
+   ]},
+  {"id": "zoom-pipo", "tipo": "zoom", "desde": 31, "hasta": 33,
+   "titulo": "El PIPO, beat a beat",
+   "intro": "31 a 33: el roll llega a 16avos, el 32 queda vacío y todo vuelve en el 33.",
+   "carriles": [
+    {"nombre": "SNARE ROLL", "rol": "bateria", "eventos": [{"a": 31, "b": 32, "estado": "new", "t": "16avos", "n": 2}]},
+    {"nombre": "KICK", "rol": "kick", "eventos": [{"a": 31, "b": 32, "estado": "mod", "t": "con HP"}, {"a": 32, "b": 33, "estado": "silencio", "t": "PIPO"}, {"a": 33, "b": 34, "estado": "on", "t": "entero"}]},
+    {"nombre": "FALTA · crash", "rol": "nuevo", "eventos": [{"a": 33, "b": 33.5, "estado": "new", "t": "crash", "n": 3}]}
+   ]},
+  {"id": "elementos", "tipo": "sonidos",
+   "titulo": "Los elementos que faltan",
+   "intro": "Qué rol cumple cada uno, dónde va y qué tiene que tener para que lo busques. El sonido lo elegís vos.",
+   "items": [
+    {"n": 2, "t": "Roll del build", "donde": "29.1 → 31.4",
+     "genera": "Tensión que acelera: el oyente siente que algo está por pasar.",
+     "buscar": "Un snare o clap corto y seco, que aguante repetirse rápido. Primero en 8avos (29–30), después en 16avos (31).",
+     "pista": "FALTA · roll del build"},
+    {"n": 3, "t": "Vox rep (lift)", "donde": "41 → 48, en el beat 2 y 4",
+     "genera": "Progreso en la 2ª frase del drop sin cambiar el hook.",
+     "buscar": "Una sílaba de la voz del break, corta, con un poco de reverb. Mejor si ya sonó antes en el track.",
+     "pista": "FALTA · vox rep"}
+   ]},
+  {"titulo": "Para confirmar escuchando",
+   "intro": "Lo que el análisis no puede saber.",
+   "items": [
+    {"t": "¿El pad sostiene el break solo?", "d": "Escuchá 0:15–0:30 (c. 9–16) imaginando el kick afuera. Si se cae, sumá una percusión liviana en los pares."},
+    {"t": "¿Dónde respira la voz?", "d": "En el 17–24 la voz canta sobre el pad. Fijate que el vox rep del drop salga de la misma voz."}
+   ]}
+ ]
+}
