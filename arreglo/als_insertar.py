@@ -29,6 +29,9 @@ Spec (JSON):
 Posiciones: "compás.beat.16avo" (1-based), o un número sin comillas con la fracción de compás (33.75 = compás 33,
 beat 4; entre comillas, "33.75" sería beat 75).
 Un marcador dura de "en" a "hasta" (o "largo_beats"; por defecto 1 beat).
+
+Localizadores: "localizadores": [{"en": "24.1", "nombre": "DROP · entra el 808"}] agrega locators al arrangement
+(con o sin pistas). Los que el proyecto ya tiene no se tocan.
 """
 from __future__ import annotations
 
@@ -36,6 +39,7 @@ import copy
 import gzip
 import json
 import os
+import re
 import shutil
 import struct
 import xml.etree.ElementTree as ET
@@ -62,6 +66,18 @@ def _v(e, path, val=None):
     if val is not None:
         x.set("Value", str(val))
     return x.get("Value")
+
+
+def escribir_als(root, destino: Path):
+    """Escribe el .als como lo escribe Live: CRLF y comillas simples en los valores que tienen comillas dobles. Leído
+    y escrito sin cambios, sale idéntico byte a byte (verificado con un .als de Live 12.3)."""
+    def comillas(m):
+        val = m.group(2)
+        return m.group(0) if "'" in val else f" {m.group(1)}='" + val.replace("&quot;", '"') + "'"
+    txt = re.sub(r' ([\w:.-]+)="([^"]*&quot;[^"]*)"', comillas, ET.tostring(root, encoding="unicode"))
+    datos = ('<?xml version="1.0" encoding="UTF-8"?>\n' + txt + "\n").replace("\n", "\r\n").encode("utf-8")
+    with gzip.open(destino, "wb") as f:
+        f.write(datos)
 
 
 def _nombre(t) -> str:
@@ -278,6 +294,50 @@ def _clip_midi(plantilla, idx: int, cfg: dict, color):
     return c
 
 
+def _agregar_localizadores(ls, locs: list[dict]) -> list[tuple[float, str]]:
+    """Agrega localizadores al arrangement: [{"en": posición, "nombre": texto}]. Dos del spec en el mismo lugar se
+    juntan en uno ("a · b"); si el proyecto ya tiene uno ahí, el del spec se saltea (los del productor no se tocan).
+    Devuelve los salteados. Los ids de Locator son su propia cuenta (0, 1, 2...), no comparten NextPointeeId
+    (verificado en .als de Live 12.1 y 12.3)."""
+    afuera = ls.find("Locators")
+    cont = afuera.find("Locators") if afuera is not None else None
+    if cont is None:
+        raise RuntimeError("El proyecto no tiene lista de locators (LiveSet/Locators/Locators)")
+    por_tiempo: dict[float, list[str]] = {}
+    for l in locs:
+        por_tiempo.setdefault(pos_beats(l["en"]), []).append(str(l["nombre"]))
+    viejos = cont.findall("Locator")
+    ocupados = [float(_v(l, "Time")) for l in viejos]
+    lid = max((int(l.get("Id")) for l in viejos), default=-1) + 1
+    nuevos, salteados = [], []
+    for t in sorted(por_tiempo):
+        nombre = " · ".join(por_tiempo[t])
+        if any(abs(t - o) < 1e-6 for o in ocupados):
+            salteados.append((t, nombre))
+            continue
+        loc = ET.Element("Locator", {"Id": str(lid)})
+        lid += 1
+        for tag, val in (("LomId", "0"), ("Time", f"{t:g}"), ("Name", nombre), ("Annotation", ""),
+                         ("IsSongStart", "false")):
+            ET.SubElement(loc, tag, {"Value": val})
+        nuevos.append(loc)
+    # Misma indentación que Live (tabs): Locators/Locators/Locator/campos. Se sacan los hijos uno por uno porque
+    # clear() también borraría el text/tail de la lista.
+    todos = sorted(viejos + nuevos, key=lambda l: float(_v(l, "Time")))
+    for ch in list(cont):
+        cont.remove(ch)
+    ind = afuera.text or "\n\t\t\t"
+    cont.text = ind + "\t" if todos else None
+    for i, loc in enumerate(todos):
+        loc.text = ind + "\t\t"
+        campos = list(loc)
+        for j, c in enumerate(campos):
+            c.tail = ind + ("\t\t" if j < len(campos) - 1 else "\t")
+        loc.tail = ind + ("\t" if i < len(todos) - 1 else "")
+        cont.append(loc)
+    return salteados
+
+
 def insertar(als: str | Path, spec: dict, base: Path | None = None) -> Path:
     als = Path(als)
     base = base or Path.cwd()
@@ -288,24 +348,29 @@ def insertar(als: str | Path, spec: dict, base: Path | None = None) -> Path:
     siguiente = int(_v(ls, "NextPointeeId"))
     track_id = max(int(t.get("Id")) for t in tracks) + 1
     color = spec.get("color")
+    pistas = spec.get("pistas", [])
+    if not pistas and not spec.get("localizadores"):
+        raise ValueError("El spec no tiene pistas ni localizadores")
 
     def plantilla_audio():
-        for t in tracks:
-            if t.tag != "AudioTrack" or _v(t, "TrackGroupId") != "-1":
-                continue
+        # Mejor una pista suelta; en un proyecto con todo agrupado, cualquiera (la salida se pone aparte).
+        cands = [t for t in tracks if t.tag == "AudioTrack"]
+        for t in sorted(cands, key=lambda t: _v(t, "TrackGroupId") != "-1"):
             ev = t.find("DeviceChain/MainSequencer/Sample/ArrangerAutomation/Events")
             if ev is not None and ev.find("AudioClip") is not None:
                 return t, ev.find("AudioClip")
         raise RuntimeError("No encuentro una pista de audio con clips para usar de plantilla")
 
-    salida_routing = None
-    tpl_audio, tpl_clip = plantilla_audio()
-    salida_routing = copy.deepcopy(tpl_audio.find("DeviceChain/AudioOutputRouting"))
-
-    carpeta = als.parent / "Samples" / spec.get("carpeta_samples", "Nuevos (Claude)")
-    carpeta.mkdir(parents=True, exist_ok=True)
     nuevas = []
-    for p in spec["pistas"]:
+    if pistas:
+        tpl_audio, tpl_clip = plantilla_audio()
+        # Las pistas nuevas van sueltas, al Main: la salida se copia de una pista (o grupo) de arriba que vaya al Main.
+        al_main = next((t for t in tracks if t.tag != "ReturnTrack" and _v(t, "TrackGroupId") == "-1"
+                        and _v(t, "DeviceChain/AudioOutputRouting/Target") == "AudioOut/Main"), tpl_audio)
+        salida_routing = copy.deepcopy(al_main.find("DeviceChain/AudioOutputRouting"))
+        carpeta = als.parent / "Samples" / spec.get("carpeta_samples", "Nuevos (Claude)")
+        carpeta.mkdir(parents=True, exist_ok=True)
+    for p in pistas:
         if p["tipo"] == "audio":
             t = copy.deepcopy(tpl_audio)
             _limpiar_track(t, sacar_dispositivos=True)
@@ -370,13 +435,13 @@ def insertar(als: str | Path, spec: dict, base: Path | None = None) -> Path:
     for k, t in enumerate(nuevas):
         tracks.insert(pos + k, t)
     _v(ls, "NextPointeeId", siguiente)
+    for t, nombre in _agregar_localizadores(ls, spec.get("localizadores", [])):
+        print(f"Aviso: ya hay un localizador en el compás {t / BPC + 1:g}; no agrego {nombre!r}")
 
     destino = als.parent / spec["salida"]
     if destino.resolve() == als.resolve():
         raise RuntimeError("La salida no puede ser el mismo proyecto")
-    datos = b'<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(root, encoding="unicode").encode("utf-8")
-    with gzip.open(destino, "wb") as f:
-        f.write(datos)
+    escribir_als(root, destino)
     return destino
 
 

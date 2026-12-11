@@ -79,8 +79,8 @@ Ejemplo: `.\arreglo.cmd mapa ejemplos\mapa\propuesta.json`.
 .\arreglo.cmd insertar "C:\...\mi track.als" analisis\mi_track\mapeo.json
 ```
 
-Escribe **otro** `.als` al lado del tuyo con pistas nuevas (marcadores de silencio, ideas MIDI o samples) según el
-spec ([formato-insertar.md](formato-insertar.md)). Copia los archivos que use a `<proyecto>/Samples/<carpeta>`.
+Escribe **otro** `.als` al lado del tuyo con pistas nuevas (marcadores de silencio, ideas MIDI o samples) y/o
+localizadores en la regla, según el spec ([formato-insertar.md](formato-insertar.md)). Copia los archivos que use a `<proyecto>/Samples/<carpeta>`.
 Nunca modifica el proyecto original. Ejemplo de spec: `ejemplos/insertar.json`.
 
 ## Archivo de secciones
