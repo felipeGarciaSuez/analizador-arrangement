@@ -245,7 +245,7 @@ def main(argv=None):
     pm.add_argument("--salida")
     pm.set_defaults(f=cmd_mapa)
 
-    pi = sub.add_parser("insertar", help="Escribe una copia del .als con pistas nuevas (sonidos propuestos).")
+    pi = sub.add_parser("insertar", help="Escribe una copia del .als con pistas nuevas y/o localizadores.")
     pi.add_argument("proyecto")
     pi.add_argument("spec", help="JSON con las pistas y clips a agregar (ver arreglo/als_insertar.py)")
     pi.set_defaults(f=cmd_insertar)

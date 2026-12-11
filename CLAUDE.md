@@ -40,7 +40,7 @@ stems). Solo Windows. Se corre desde la raíz del proyecto:
 .\arreglo.cmd als <proyecto.als>
 .\arreglo.cmd stems <audio>
 .\arreglo.cmd mapa <propuesta.json>     (vista gráfica hoy vs propuesta + referencias alineadas)
-.\arreglo.cmd insertar <proyecto.als> <spec.json>   (copia del .als con pistas nuevas: marcadores e ideas MIDI)
+.\arreglo.cmd insertar <proyecto.als> <spec.json>   (copia del .als con pistas nuevas: marcadores, ideas MIDI, localizadores)
 ```
 - Detalle de cada comando y sus salidas: `docs/comandos.md`.
 - `mapa` dibuja zonas (hoy vs propuesta, compás por compás) y bloques `curvas`, `grilla` (16avo por 16avo: quién
@@ -53,7 +53,8 @@ stems). Solo Windows. Se corre desde la raíz del proyecto:
   bloque `curvas` (`"zona": <id>`) las superpone y cuenta los escalones (> 2 dB de un compás al siguiente).
 - `insertar` arma el mapeo: un clip de audio sin `archivo` es un marcador de silencio (de `en` a `hasta`) y una
   pista `"tipo": "midi", "sin_dispositivos": true` lleva la idea rítmica sin instrumento. Solo carga samples si
-  el productor lo pide. Nunca toca el proyecto original: escribe otro `.als` al lado y copia los samples a
+  el productor lo pide. Con `"localizadores"` agrega locators a la regla (sin pistas, si el productor pide solo
+  eso). Nunca toca el proyecto original: escribe otro `.als` al lado y copia los samples a
   `<proyecto>/Samples/<carpeta>`. Formato: `docs/formato-insertar.md`; ejemplo: `ejemplos/insertar.json`.
 - `<mio>` / `<referencia>` aceptan audio, un `analisis.json`, una carpeta de análisis o el nombre de una referencia
   guardada en `referencias/`.
@@ -115,6 +116,8 @@ stems). Solo Windows. Se corre desde la raíz del proyecto:
   `mapa.py` + `plantilla_mapa.html`, `patrones.py`, `als_insertar.py`).
 - `als_insertar.py` clona pistas existentes y renumera los ids que comparten `NextPointeeId` (`*Target`, `Pointee`,
   `ControllerTargets.*`). Los samples van con `RelativePathType 3` y tamaño/CRC en 0, como los que consolida Live.
+  `escribir_als` escribe como Live (CRLF, comillas simples en valores con comillas): un `.als` leído y escrito sin
+  cambios sale idéntico byte a byte. `Element.clear()` borra también los saltos de línea: guardá `text` y `tail`.
 - Velocidad (sin cambiar resultados): `espectro.calcular` reparte bloques, bandas y medianas en hilos (el bloque de
   1024 frames no se toca: con otro tamaño el croma redondea distinto). Importar `scipy.signal` tarda ~2 s, así que
   los imports de scipy van adentro de las funciones que los usan: `als`, `mapa`, `insertar` y `comparar` con

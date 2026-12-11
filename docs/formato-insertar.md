@@ -1,7 +1,8 @@
 # Formato del spec de `arreglo insertar`
 
 `insertar` escribe una **copia** de un proyecto de Ableton (`.als`) con pistas nuevas abajo de todo, antes de las
-returns. El proyecto original no se toca. Ejemplo: [`ejemplos/insertar.json`](../ejemplos/insertar.json).
+returns, sueltas (fuera de los grupos) y con salida al Main, aunque el proyecto tenga todas sus pistas agrupadas.
+El proyecto original no se toca. Ejemplo: [`ejemplos/insertar.json`](../ejemplos/insertar.json).
 
 ```bash
 .\arreglo.cmd insertar "C:\...\mi track.als" mapeo.json
@@ -53,6 +54,25 @@ spec) carga ese sample, copiado a `Samples/<carpeta_samples>`; `ganancia_db` aju
 
 **MIDI** — `desde` / `hasta` delimitan el clip; `notas` es una lista de `[posición, duración en beats, nota MIDI,
 velocidad]`. En el nombrado de Ableton, A#2 = nota 58.
+
+## Localizadores
+
+Cuando el productor pide solo marcas en la regla (sin pistas nuevas), el spec lleva `localizadores` y puede no
+llevar `pistas`:
+
+```json
+{
+ "salida": "mi track + localizadores.als",
+ "localizadores": [
+  {"en": "24.1", "nombre": "DROP · entran 808, clap y hats"},
+  {"en": "35.3", "nombre": "STOP batería en 3 y 4"}
+ ]
+}
+```
+
+Dos localizadores del spec en el mismo lugar se juntan en uno (`a · b`). Los que el proyecto ya tiene no se tocan:
+si ya hay uno en esa posición, el del spec se saltea con un aviso. Nombres cortos: Live los muestra en la regla y
+los corta si se pisan.
 
 ## Posiciones
 
