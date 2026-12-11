@@ -29,17 +29,23 @@ privado: primero aceptá la invitación que te llega por mail de GitHub.
    ```bash
    git clone https://github.com/felipeGarciaSuez/analizador-arrangement.git
    ```
-2. **Instalá la herramienta**: entrá a la carpeta `analizador-arrangement` y hacé doble clic en `instalar.cmd`
+2. **Abrí Claude Code en la carpeta `analizador-arrangement` y decile *"arranquemos"*.** Claude revisa qué falta y
+   lo instala, corre la prueba, te hace unas preguntas para conocerte (quedan en tu `CLAUDE.local.md`) y te ayuda a
+   sumar tu primera referencia. Si ya usás el analizador en otra compu, decíselo: te dice qué copiar de allá.
+
+### A mano (lo mismo que hace Claude)
+
+1. **Instalá la herramienta**: entrá a la carpeta `analizador-arrangement` y hacé doble clic en `instalar.cmd`
    (o corrélo desde la terminal). Si no tenés Python, te dice cómo instalar `uv`, que lo baja solo:
    ```bash
    winget install --id astral-sh.uv -e
    ```
-3. **Opcional — ffmpeg**, para leer MP3, AIFF, FLAC o WAV que no sean estéreo a 44,1 kHz:
+2. **Opcional — ffmpeg**, para leer MP3, AIFF, FLAC o WAV que no sean estéreo a 44,1 kHz:
    ```bash
    winget install --id Gyan.FFmpeg -e
    ```
-4. **Opcional — stems**: `instalar-stems.cmd` (baja ~1 GB). Separar un tema en CPU tarda ~0,6 veces lo que dura.
-5. **Probá que todo ande**:
+3. **Opcional — stems**: `instalar-stems.cmd` (baja ~1 GB). Separar un tema en CPU tarda ~0,6 veces lo que dura.
+4. **Probá que todo ande**:
    ```bash
    .\.venv\Scripts\python.exe pruebas\verificar.py
    ```

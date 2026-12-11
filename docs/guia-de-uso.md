@@ -9,6 +9,7 @@ diagnóstico con movidas concretas. Los comandos también se pueden correr a man
 
 | Quiero... | Pedile a Claude, por ejemplo | Qué te devuelve |
 |---|---|---|
+| Dejar todo listo la primera vez | *"Arranquemos."* (o *"lo quiero usar en esta compu"*) | La instalación revisada y probada, tu `CLAUDE.local.md` armado con unas preguntas y tu primera referencia guardada. |
 | Saber qué le falta a mi track | *"Compará `C:\bounces\mi track v3.wav` con `C:\refs\Artista - Tema.wav`. Siento que el drop no pega."* | Diagnóstico ordenado (fórmula → relaciones → builds → lifts → momentos) y 3–5 movidas con compás, qué generan y cómo lo hace la referencia. |
 | Usar el proyecto de Ableton | *"Acá está el proyecto: `C:\...\mi track.als`. ¿Qué le falta a la subida antes del segundo drop?"* | Lo mismo, pero con nombres reales de pistas, clips y automatizaciones: "en el 57 entra el PAD y sale el KICK". |
 | Ver la propuesta, compás por compás | *"Armame el mapa de 33 a 96: hoy vs propuesta."* | Una página con lo que suena hoy, lo que cambia, la curva de energía y la grilla de 16avos. |
@@ -124,7 +125,7 @@ Con el `.als` y con stems, la lectura es mucho más precisa. Detalle: `conocimie
 
 | Pasa esto | Hacé esto |
 |---|---|
-| "Falta instalar la herramienta" | Corré `instalar.cmd` una vez. |
+| "Falta instalar la herramienta" | Corré `instalar.cmd` una vez, o decile a Claude *"arranquemos"*. |
 | "No encuentro ffmpeg" | `winget install --id Gyan.FFmpeg -e`, cerrá y abrí la terminal. O exportá WAV estéreo a 44,1 kHz. |
 | "demucs no está instalado" | Corré `instalar-stems.cmd`. |
 | Los stems tardan mucho | Es normal en CPU: ~0,6 veces la duración del tema. Se hace una sola vez por track. |
